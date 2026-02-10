@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPORT MOTOBIKES</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* HOME PAGE */
+        .home-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .home-page.hidden {
+            display: none;
+        }
+
+        /* SPORT Title with Gradient */
+        .sport-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(8rem, 20vw, 18rem);
+            font-weight: 900;
+            text-align: center;
+            padding: 60px 20px 40px;
+            background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 20px;
+            line-height: 1;
+            user-select: none;
+        }
+
+        /* Carousel Container */
+        .carousel-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .carousel {
+            width: 100%;
+            max-width: 1600px;
+            height: 600px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Moto Cards */
+        .moto-card {
+            position: absolute;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .moto-card.center {
+            width: 900px;
+            height: 500px;
+            z-index: 10;
+            transform: translateX(0) scale(1);
+        }
+
+        .moto-card.left {
+            width: 450px;
+            height: 250px;
+            z-index: 5;
+            transform: translateX(-600px) scale(0.5);
+            opacity: 0.5;
+            clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+        }
+
+        .moto-card.right {
+            width: 450px;
+            height: 250px;
+            z-index: 5;
+            transform: translateX(600px) scale(0.5);
+            opacity: 0.5;
+            clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+        }
+
+        .moto-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 60px rgba(0, 0, 0, 0.8));
+        }
+
+        .moto-card.center .moto-image {
+            filter: drop-shadow(0 30px 80px rgba(0, 0, 0, 0.9));
+        }
+
+        /* Moto Info Below Center */
+        .moto-info {
+            position: absolute;
+            bottom: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .moto-card.center .moto-info {
+            opacity: 1;
+        }
+
+        .moto-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+        }
+
+        /* Specs Boxes Above Name */
+        .specs-boxes {
+            position: absolute;
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+        }
+
+        .spec-box {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        /* Brand Colors */
+        .kawasaki { color: #00ff00; }
+        .bmw { color: #00a9ff; }
+        .ducati { color: #ff0000; }
+
+        .kawasaki .spec-box { border-color: rgba(0, 255, 0, 0.3); }
+        .bmw .spec-box { border-color: rgba(0, 169, 255, 0.3); }
+        .ducati .spec-box { border-color: rgba(255, 0, 0, 0.3); }
+
+        /* DETAIL PAGE */
+        .detail-page {
+            display: none;
+            min-height: 100vh;
+            padding: 60px 20px;
+        }
+
+        .detail-page.active {
+            display: block;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .back-button {
+            position: fixed;
+            top: 40px;
+            left: 40px;
+            padding: 15px 35px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .detail-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .detail-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .detail-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+        }
+
+        .detail-subtitle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 2px;
+        }
+
+        /* Interactive Moto Section */
+        .interactive-moto {
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto 80px;
+        }
+
+        .moto-main-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Hotspot Markers */
+        .hotspot {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .hotspot:hover {
+            width: 40px;
+            height: 40px;
+            animation: none;
+        }
+
+        /* Hotspot Info Box */
+        .hotspot-info {
+            position: absolute;
+            padding: 20px 25px;
+            background: rgba(0, 0, 0, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            min-width: 250px;
+            max-width: 350px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .hotspot:hover .hotspot-info {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .hotspot-info h4 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .hotspot-info p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Specifications Grid */
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .spec-card {
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .spec-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .spec-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .spec-card p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .spec-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .spec-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .spec-list li:last-child {
+            border-bottom: none;
+        }
+
+        .spec-label {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .spec-value {
+            font-weight: 700;
+        }
+
+        /* Performance Section */
+        .performance-section {
+            margin: 80px 0;
+            padding: 60px 40px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .performance-section h2 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 40px;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .performance-item {
+            text-align: center;
+        }
+
+        .performance-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .performance-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .performance-label {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .carousel {
+                height: 500px;
+            }
+
+            .moto-card.center {
+                width: 700px;
+                height: 400px;
+            }
+
+            .moto-card.left,
+            .moto-card.right {
+                width: 350px;
+                height: 200px;
+                transform: translateX(-500px) scale(0.5);
+            }
+
+            .moto-card.right {
+                transform: translateX(500px) scale(0.5);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sport-title {
+                font-size: 5rem;
+                letter-spacing: 10px;
+            }
+
+            .carousel {
+                height: 400px;
+            }
+
+            .moto-card.center {
+                width: 90%;
+                height: 300px;
+            }
+
+            .moto-card.left,
+            .moto-card.right {
+                display: none;
+            }
+
+            .moto-name {
+                font-size: 2rem;
+            }
+
+            .specs-boxes {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .back-button {
+                top: 20px;
+                left: 20px;
+                padding: 12px 25px;
+                font-size: 0.9rem;
+            }
+
+            .detail-title {
+                font-size: 2.5rem;
+            }
+
+            .hotspot {
+                width: 25px;
+                height: 25px;
+            }
+
+            .hotspot-info {
+                min-width: 200px;
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HOME PAGE -->
+    <div class="home-page" id="homePage">
+        <div class="sport-title">SPORT</div>
+        
+        <div class="carousel-container">
+            <div class="carousel" id="carousel">
+                <!-- Kawasaki H2R -->
+                <div class="moto-card center kawasaki" data-moto="kawasaki">
+                    <img src=<img src="kawasaki-h2r.jpg" alt="Kawasaki H2R" class="moto-image">
+                    <div class="moto-info">
+                        <div class="specs-boxes">
+                            <div class="spec-box">998cc</div>
+                            <div class="spec-box">310 HP</div>
+                            <div class="spec-box">400 km/h</div>
+                        </div>
+                        <div class="moto-name">KAWASAKI H2R</div>
+                    </div>
+                </div>
+
+                <!-- BMW S1000RR -->
+                <div class="moto-card left bmw" data-moto="bmw">
+                    <img src="https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=1200" alt="BMW S1000RR" class="moto-image">
+                    <div class="moto-info">
+                        <div class="specs-boxes">
+                            <div class="spec-box">999cc</div>
+                            <div class="spec-box">205 HP</div>
+                            <div class="spec-box">303 km/h</div>
+                        </div>
+                        <div class="moto-name">BMW S1000RR</div>
+                    </div>
+                </div>
+
+                <!-- Ducati V4 -->
+                <div class="moto-card right ducati" data-moto="ducati">
+                    <img src="https://images.unsplash.com/photo-1580310614729-ccd69652491d?w=1200" alt="Ducati V4" class="moto-image">
+                    <div class="moto-info">
+                        <div class="specs-boxes">
+                            <div class="spec-box">1103cc</div>
+                            <div class="spec-box">214 HP</div>
+                            <div class="spec-box">299 km/h</div>
+                        </div>
+                        <div class="moto-name">DUCATI V4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KAWASAKI DETAIL PAGE -->
+    <div class="detail-page" id="kawasakiDetail">
+        <button class="back-button" onclick="goHome()">← ORTGA</button>
+        
+        <div class="detail-container">
+            <div class="detail-header">
+                <div class="detail-title kawasaki">KAWASAKI H2R</div>
+                <div class="detail-subtitle">SUPERCHARGED BEAST</div>
+            </div>
+
+            <!-- Interactive Moto -->
+            <div class="interactive-moto">
+                <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxMTEhUSExIWFhUXGR8aGBcYFx8eHRgaHh0aFhodHxoaHSghHyAmHRgXJTEhJykrLi4uGB8zODMtNygtLisBCgoKDg0OGhAQGi0lICUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLf/AABEIALcBEwMBIgACEQEDEQH/xAAcAAACAgMBAQAAAAAAAAAAAAAFBgMEAAIHAQj/xABNEAACAQIEAwUEBgUICQMFAQABAhEDIQAEEjEFQVEGEyJhcTKBkaEHFEKxwfAjUmKC0RUkM0JyktLhNFNUY6KjssLxJUSTc3SDs9MW/8QAGAEBAQEBAQAAAAAAAAAAAAAAAQACAwT/xAAjEQEBAAICAgIDAQEBAAAAAAAAAQIRITEDEkFhBCJR8JET/9oADAMBAAIRAxEAPwDjKVcTrXxSU4kDY7TOxyvjlXhmTiWnnD1wM1Y2ptjrPPY53wSjg4k1DxG2JqPF2H2jgI5tiMPhn5Vc7+JjTSO0FT9c/HFfM8dqtu7H34Bo2Pa2OeX5Fpx/Cwnws1c8zbsTiXIUwxl9QQbkCY6YFasTZeqfZkhTuBzxwzztj0YeLHH4R1qsEwcQO5OPau+PFGL2bmMaxj6W+gk/+lKOlWp94P44+cFp4+jfoGP/AKYR0ruPkh/HGd7as06OMfJPGMyaWfzTDfv6w5/6xuhGPrfHyB2q/wBOzf8A9zW//Y+IJc3xPvQoeTp2Nyb8vEx6DboMWOH8UNIFab1FBMkDTc26jy...< truncated >...qN8JnCOyWczFMtTei6qSgNX2lMA2bST9oc+WMxmMZ3Ubwm6YMn2Gr0aytTqMNJExUEtBMj2QFlY67nYY0fgOfC6amWy7Uy0voFNHYWnxIFvAPvv1nMZjhMq7XGPc/2XCoRTpB1aLGnT71OovUCdJYMTbArJ8RylJnpPTag6nSdVNHWVPiDdyUYjl7Te/GYzHXHmOeU1TDnOzOVNAZyqjCgx/psvVJIY2hqVenq0zAszbjYScItfulqaKdQ1FOzFCh9CpJg+hI9MeYzCxoTyK7YK8cUDJVZt7P/1qceYzCwSeHcMqZlyqQAoliTZRt6k+nywYp9naauKY11ahExIQR1Ag9Ru38MZjMb+Sp5zJd2fFRqJ++p/E42oUC+juq2ssYKVFiOY8VwZMchvjMZh0kWby1KTTqZcU6g3KNEfAlcAs3kSh8vP/zj3GYEa/o0ztNKlSkZ11II6ELJjyNyelhhj4492/sN81I/HGYzFVAZkB0sPsgiPXEdPiyCQSfh92MxmCFV4xx39GQie9v8I/jhVXMMH1gw3kAPkMZjMa0yYqXaGkQNYIbmAJHxxmMxmL1h2//Z" alt="Kawasaki H2R" class="moto-main-image">
+                
+                <!-- Engine Hotspot -->
+                <div class="hotspot" style="top: 45%; left: 40%;">
+                    <div class="hotspot-info" style="left: 120%; top: -50%;">
+                        <h4 style="color: #00ff00;">998cc Supercharged Engine</h4>
+                        <p>Dunyo bo'yicha birinchi va yagona superbike supercharger bilan. 310 HP quvvat ishlab chiqaradi va 400 km/h gacha tezlikka erisha oladi.</p>
+                    </div>
+                </div>
+
+                <!-- Aerodynamics Hotspot -->
+                <div class="hotspot" style="top: 25%; left: 60%;">
+                    <div class="hotspot-info" style="right: 120%; top: -50%;">
+                        <h4 style="color: #00ff00;">Aerodynamic Wings</h4>
+                        <p>Carbon fiber qanotlar yuqori tezlikda yo'lga bosim oshiradi va barqarorlikni ta'minlaydi. MotoGP texnologiyasidan foydalanilgan.</p>
+                    </div>
+                </div>
+
+                <!-- Brakes Hotspot -->
+                <div class="hotspot" style="top: 60%; left: 75%;">
+                    <div class="hotspot-info" style="right: 120%; bottom: 100%;">
+                        <h4 style="color: #00ff00;">Brembo Brakes</h4>
+                        <p>Racing darajasidagi Brembo tormoz tizimi. 400 km/h dan to'liq to'xtatish uchun maxsus ishlab chiqilgan.</p>
+                    </div>
+                </div>
+
+                <!-- Suspension Hotspot -->
+                <div class="hotspot" style="top: 70%; left: 25%;">
+                    <div class="hotspot-info" style="left: 120%; bottom: 100%;">
+                        <h4 style="color: #00ff00;">Öhlins Suspension</h4>
+                        <p>To'liq sozlanuvchi Öhlins elektronik osma. Har qanday yo'l va tezlikda mukammal boshqaruvni ta'minlaydi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Specifications -->
+            <div class="specs-grid">
+                <div class="spec-card">
+                    <h3 style="color: #00ff00;">Texnik Xususiyatlar</h3>
+                    <ul class="spec-list">
+                        <li><span class="spec-label">Dvigatel:</span> <span class="spec-value">998cc In-Line 4</span></li>
+                        <li><span class="spec-label">Quvvat:</span> <span class="spec-value">310 HP @ 14,000 rpm</span></li>
+                        <li><span class="spec-label">Moment:</span> <span class="spec-value">165 Nm @ 12,500 rpm</span></li>
+                        <li><span class="spec-label">Vazn:</span> <span class="spec-value">216 kg</span></li>
+                        <li><span class="spec-label">Maksimal tezlik:</span> <span class="spec-value">400 km/h</span></li>
+                        <li><span class="spec-label">0-100 km/h:</span> <span class="spec-value">2.5 soniya</span></li>
+                    </ul>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #00ff00;">Yo'lda Tutish</h3>
+                    <p>
+                        Kawasaki H2R pista uchun yaratilgan va umumiy yo'llarda haydashga ruxsat etilmagan. 
+                        Supercharger tizimi yuqori tezlikda aql bovar qilmaydigan tortishni ta'minlaydi. 
+                        Elektronik nazorat tizimlari to'liq jihozlangan: traction control, launch control, 
+                        quick shifter va cornering ABS.
+                    </p>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #00ff00;">Tarix va Dizayn</h3>
+                    <p>
+                        2015 yilda chiqarilgan H2R - bu Kawasaki'ning eng ekstremal loyihasi. 
+                        "River Mark" naqshi va yashil rang Kawasaki Aerospace Division texnologiyasini 
+                        anglatadi. To'liq carbon fiber bodywork va MotoGP dan olingan aerodynamika 
+                        uni haqiqiy artwork'ga aylantiradi.
+                    </p>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #00ff00;">Nima uchun H2R?</h3>
+                    <p>
+                        Agar siz eng tezkor, eng ekstremal va eng noyob superbike'ni istasangiz - 
+                        H2R sizning tanlovingiz. Bu faqat mototsikl emas, bu engineering'ning eng 
+                        yuqori cho'qqisi. Dunyo bo'yicha faqat 500 dona chiqarilgan va har biri 
+                        maxsus raqamga ega. Bu kolleksiya uchun va professional racing uchun.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Performance Rating -->
+            <div class="performance-section">
+                <h2 style="color: #00ff00;">DUNYO REYTINGI</h2>
+                <div class="performance-grid">
+                    <div class="performance-item">
+                        <div class="performance-icon">🏆</div>
+                        <div class="performance-value kawasaki">#1</div>
+                        <div class="performance-label">Eng Tezkor</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">⚡</div>
+                        <div class="performance-value kawasaki">310 HP</div>
+                        <div class="performance-label">Eng Kuchli</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">💎</div>
+                        <div class="performance-value kawasaki">$55,000</div>
+                        <div class="performance-label">Narx</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">⭐</div>
+                        <div class="performance-value kawasaki">10/10</div>
+                        <div class="performance-label">Expert Rating</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BMW DETAIL PAGE -->
+    <div class="detail-page" id="bmwDetail">
+        <button class="back-button" onclick="goHome()">← ORTGA</button>
+        
+        <div class="detail-container">
+            <div class="detail-header">
+                <div class="detail-title bmw">BMW S1000RR</div>
+                <div class="detail-subtitle">PRECISION ENGINEERING</div>
+            </div>
+
+            <div class="interactive-moto">
+                <img src="https://images.unsplash.com/photo-1449426468159-d96dbf08f19f?w=1600" alt="BMW S1000RR" class="moto-main-image">
+                
+                <div class="hotspot" style="top: 48%; left: 42%;">
+                    <div class="hotspot-info" style="left: 120%; top: -50%;">
+                        <h4 style="color: #00a9ff;">999cc In-Line 4 Engine</h4>
+                        <p>BMW ning eng kuchli superbike dvigateli. 205 HP quvvat va 16,500 rpm gacha aylana oladi. ShiftCam texnologiyasi bilan jihozlangan.</p>
+                    </div>
+                </div>
+
+                <div class="hotspot" style="top: 30%; left: 15%;">
+                    <div class="hotspot-info" style="left: 120%; top: 0;">
+                        <h4 style="color: #00a9ff;">LED Adaptive Headlight</h4>
+                        <p>Dunyoda birinchi marta mototsiklda adaptive LED faralar. Burilishlarda yo'lni avtomatik yoritadi va tungi haydashni xavfsizroq qiladi.</p>
+                    </div>
+                </div>
+
+                <div class="hotspot" style="top: 65%; left: 70%;">
+                    <div class="hotspot-info" style="right: 120%; bottom: 100%;">
+                        <h4 style="color: #00a9ff;">M Sport Package</h4>
+                        <p>Carbon fiber g'ildiraklar, M-chassis va Racing ABS Pro. BMW Motorrad Motorsport'dan to'g'ridan-to'g'ri texnologiya.</p>
+                    </div>
+                </div>
+
+                <div class="hotspot" style="top: 55%; left: 25%;">
+                    <div class="hotspot-info" style="left: 120%; top: -30%;">
+                        <h4 style="color: #00a9ff;">Dynamic Damping Control</h4>
+                        <p>Elektronik sozlanuvchi DDC osma tizimi. Millisoniyalarda yo'l sharoitlariga moslashadi va mukammal boshqaruvni beradi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="specs-grid">
+                <div class="spec-card">
+                    <h3 style="color: #00a9ff;">Texnik Xususiyatlar</h3>
+                    <ul class="spec-list">
+                        <li><span class="spec-label">Dvigatel:</span> <span class="spec-value">999cc In-Line 4</span></li>
+                        <li><span class="spec-label">Quvvat:</span> <span class="spec-value">205 HP @ 13,500 rpm</span></li>
+                        <li><span class="spec-label">Moment:</span> <span class="spec-value">113 Nm @ 11,000 rpm</span></li>
+                        <li><span class="spec-label">Vazn:</span> <span class="spec-value">197 kg</span></li>
+                        <li><span class="spec-label">Maksimal tezlik:</span> <span class="spec-value">303 km/h</span></li>
+                        <li><span class="spec-label">0-100 km/h:</span> <span class="spec-value">3.1 soniya</span></li>
+                    </ul>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #00a9ff;">Yo'lda Tutish</h3>
+                    <p>
+                        S1000RR - bu balans va precision. BMW ning ShiftCam texnologiyasi past va yuqori 
+                        aylanmalarda ideal quvvat beradi. Dynamic Traction Control (DTC) va ABS Pro 
+                        tizimi har qanday sharoitda maksimal nazoratni ta'minlaydi. Yo'lda ham, 
+                        pistada ham bir xil darajada ishonchli.
+                    </p>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #00a9ff;">Tarix va Dizayn</h3>
+                    <p>
+                        2009 yilda chiqarilgandan beri S1000RR superbike segmentini o'zgartirdi. 
+                        Asymmetric dizayni - chap tomonda qizil, o'ng tomonda ko'k fara - 
+                        endi iconic hisoblanadi. M Sport versiyasi karbon fiber va BMW Motorsport 
+                        ranglarida keladi. German engineering'ning eng yaxshi namunasi.
+                    </p>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #00a9ff;">Nima uchun S1000RR?</h3>
+                    <p>
+                        Agar siz kundalik haydash va pista performance'ni birlashtirishni istasangiz - 
+                        bu sizning mototsiklingiz. S1000RR professional racing texnologiyalarini 
+                        oddiy haydash uchun qulay qilib beradi. Elektronikalar to'plami eng ilg'or: 
+                        6 riding mode, launch control, pit lane limiter va boshqalar.
+                    </p>
+                </div>
+            </div>
+
+            <div class="performance-section">
+                <h2 style="color: #00a9ff;">DUNYO REYTINGI</h2>
+                <div class="performance-grid">
+                    <div class="performance-item">
+                        <div class="performance-icon">🏆</div>
+                        <div class="performance-value bmw">#2</div>
+                        <div class="performance-label">Superbike Category</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">⚡</div>
+                        <div class="performance-value bmw">205 HP</div>
+                        <div class="performance-label">Quvvat</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">💎</div>
+                        <div class="performance-value bmw">$17,000</div>
+                        <div class="performance-label">Narx</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">⭐</div>
+                        <div class="performance-value bmw">9.5/10</div>
+                        <div class="performance-label">Expert Rating</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DUCATI DETAIL PAGE -->
+    <div class="detail-page" id="ducatiDetail">
+        <button class="back-button" onclick="goHome()">← ORTGA</button>
+        
+        <div class="detail-container">
+            <div class="detail-header">
+                <div class="detail-title ducati">DUCATI PANIGALE V4</div>
+                <div class="detail-subtitle">ITALIAN PASSION</div>
+            </div>
+
+            <div class="interactive-moto">
+                <img src="https://images.unsplash.com/photo-1580310614729-ccd69652491d?w=1600" alt="Ducati V4" class="moto-main-image">
+                
+                <div class="hotspot" style="top: 50%; left: 38%;">
+                    <div class="hotspot-info" style="left: 120%; top: -50%;">
+                        <h4 style="color: #ff0000;">1103cc Desmosedici Stradale</h4>
+                        <p>MotoGP dvigateli yo'l uchun moslashtirilgan. 90° V4 konfiguratsiya, 214 HP quvvat va 16,500 rpm gacha aylana oladi. Desmodromic klapan tizimi bilan.</p>
+                    </div>
+                </div>
+
+                <div class="hotspot" style="top: 28%; left: 58%;">
+                    <div class="hotspot-info" style="right: 120%; top: -30%;">
+                        <h4 style="color: #ff0000;">Aerodinamika</h4>
+                        <p>MotoGP'dan olingan aerodynamic winglets. 270 km/h da 30 kg downforce yaratadi va front wheel lift'ni oldini oladi.</p>
+                    </div>
+                </div>
+
+                <div class="hotspot" style="top: 62%; left: 72%;">
+                    <div class="hotspot-info" style="right: 120%; bottom: 100%;">
+                        <h4 style="color: #ff0000;">Brembo Stylema Brakes</h4>
+                        <p>Eng yangi Brembo Stylema R kaliperlari. Monoblok dizayni va 330mm disklar bilan maksimal tormozlash kuchi.</p>
+                    </div>
+                </div>
+
+                <div class="hotspot" style="top: 68%; left: 22%;">
+                    <div class="hotspot-info" style="left: 120%; bottom: 100%;">
+                        <h4 style="color: #ff0000;">Öhlins Smart EC 2.0</h4>
+                        <p>Ikkinchi avlod Öhlins elektronik osma. Real vaqtda yo'l sharoitlariga moslashadi va optimal grip ta'minlaydi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="specs-grid">
+                <div class="spec-card">
+                    <h3 style="color: #ff0000;">Texnik Xususiyatlar</h3>
+                    <ul class="spec-list">
+                        <li><span class="spec-label">Dvigatel:</span> <span class="spec-value">1103cc V4 90°</span></li>
+                        <li><span class="spec-label">Quvvat:</span> <span class="spec-value">214 HP @ 13,000 rpm</span></li>
+                        <li><span class="spec-label">Moment:</span> <span class="spec-value">124 Nm @ 10,000 rpm</span></li>
+                        <li><span class="spec-label">Vazn:</span> <span class="spec-value">195 kg</span></li>
+                        <li><span class="spec-label">Maksimal tezlik:</span> <span class="spec-value">299 km/h</span></li>
+                        <li><span class="spec-label">0-100 km/h:</span> <span class="spec-value">3.0 soniya</span></li>
+                    </ul>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #ff0000;">Yo'lda Tutish</h3>
+                    <p>
+                        Ducati V4 - bu MotoGP tajribasi yo'l mototsikliga o'tkazilganligi. 
+                        Desmosedici Stradale dvigateli 270° crank konfiguratsiyasi bilan noyob 
+                        tortish taqdim etadi. Ducati Traction Control EVO 3 va Ducati Slide Control 
+                        professional racerlar uchun ham, oddiy haydovchilar uchun ham moslashgan.
+                    </p>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #ff0000;">Tarix va Dizayn</h3>
+                    <p>
+                        Panigale nomi Ducati zavodining joylashgan Borgo Panigale shaharchasidan 
+                        olingan. V4 versiya 2018 yilda chiqib, ikki silindrli an'anadan uzilish 
+                        bo'ldi. Dizayn - bu Italyan arte va aerodynamika birligi. Qizil Ducati 
+                        rangi va "GP18" yozuvi MotoGP Championship g'olibiga hurmat.
+                    </p>
+                </div>
+
+                <div class="spec-card">
+                    <h3 style="color: #ff0000;">Nima uchun Panigale V4?</h3>
+                    <p>
+                        Agar siz MotoGP'ning eng yaqin tajribasini istasangiz va Italyan stil 
+                        muhim bo'lsa - Panigale V4 sizniki. Bu eng yengil va eng kompakt superbike. 
+                        V4 dvigatel smooth va kuchli, ammo boshqariladigan. Ducati Performance 
+                        aksessuarlari bilan to'liq personalizatsiya qilish mumkin.
+                    </p>
+                </div>
+            </div>
+
+            <div class="performance-section">
+                <h2 style="color: #ff0000;">DUNYO REYTINGI</h2>
+                <div class="performance-grid">
+                    <div class="performance-item">
+                        <div class="performance-icon">🏆</div>
+                        <div class="performance-value ducati">#3</div>
+                        <div class="performance-label">Superbike Category</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">⚡</div>
+                        <div class="performance-value ducati">214 HP</div>
+                        <div class="performance-label">Quvvat</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">💎</div>
+                        <div class="performance-value ducati">$28,000</div>
+                        <div class="performance-label">Narx</div>
+                    </div>
+                    <div class="performance-item">
+                        <div class="performance-icon">⭐</div>
+                        <div class="performance-value ducati">9.8/10</div>
+                        <div class="performance-label">Expert Rating</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Carousel Logic
+        const carousel = document.getElementById('carousel');
+        const cards = document.querySelectorAll('.moto-card');
+        let currentIndex = 0;
+
+        const positions = ['left', 'center', 'right'];
+
+        function updateCarousel() {
+            cards.forEach((card, index) => {
+                const positionIndex = (index - currentIndex + 3) % 3;
+                card.className = `moto-card ${positions[positionIndex]} ${card.dataset.moto}`;
+            });
+        }
+
+        function rotateCarousel(direction) {
+            if (direction === 'next') {
+                currentIndex = (currentIndex + 1) % cards.length;
+            } else {
+                currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            }
+            updateCarousel();
+        }
+
+        // Click handlers
+        cards.forEach((card, index) => {
+            card.addEventListener('click', () => {
+                if (card.classList.contains('center')) {
+                    // Open detail page
+                    const motoType = card.dataset.moto;
+                    openDetailPage(motoType);
+                } else if (card.classList.contains('left')) {
+                    rotateCarousel('prev');
+                } else if (card.classList.contains('right')) {
+                    rotateCarousel('next');
+                }
+            });
+        });
+
+        function openDetailPage(motoType) {
+            document.getElementById('homePage').classList.add('hidden');
+            
+            if (motoType === 'kawasaki') {
+                document.getElementById('kawasakiDetail').classList.add('active');
+            } else if (motoType === 'bmw') {
+                document.getElementById('bmwDetail').classList.add('active');
+            } else if (motoType === 'ducati') {
+                document.getElementById('ducatiDetail').classList.add('active');
+            }
+        }
+
+        function goHome() {
+            document.querySelectorAll('.detail-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('homePage').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize
+        updateCarousel();
+    </script>
+</body>
+</html>
